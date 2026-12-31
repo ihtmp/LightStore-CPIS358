@@ -571,6 +571,64 @@
     });
   }
 
+  /* Account: edit details (Account page — ASP.NET saves it with an UPDATE) */
+  var profileForm = $("#profileForm");
+  if (profileForm) {
+    profileForm.addEventListener("submit", function (event) {
+      var name = $("#profileName");
+      var email = $("#profileEmail");
+      var phone = $("#profilePhone");
+      var city = $("#profileCity");
+      var message = $("#profileMsg");
+
+      var checks = [
+        setValid(name, name.value.trim().replace(/\s/g, "").length >= 3),
+        setValid(email, isEmail(email.value.trim())),
+        setValid(phone, isSaudiPhone(phone.value)),
+        setValid(city, city.value !== "")
+      ];
+
+      if (checks.indexOf(false) !== -1) {
+        event.preventDefault();
+        showMessage(message, "Please fix the highlighted fields and try again.", false);
+        return;
+      }
+
+      if (postsToServer(profileForm)) {
+        return; // hand the data to ASP.NET (UPDATE in the Users table)
+      }
+      event.preventDefault();
+    });
+  }
+
+  /* Account: change password */
+  var passwordForm = $("#passwordForm");
+  if (passwordForm) {
+    passwordForm.addEventListener("submit", function (event) {
+      var current = $("#currentPassword");
+      var next = $("#newPassword");
+      var confirm = $("#confirmNewPassword");
+      var message = $("#passwordMsg");
+
+      var checks = [
+        setValid(current, current.value.length > 0),
+        setValid(next, isStrongEnough(next.value)),
+        setValid(confirm, confirm.value === next.value && confirm.value.length > 0)
+      ];
+
+      if (checks.indexOf(false) !== -1) {
+        event.preventDefault();
+        showMessage(message, "Please fix the highlighted fields and try again.", false);
+        return;
+      }
+
+      if (postsToServer(passwordForm)) {
+        return; // hand the data to ASP.NET (checks the current password + saves the new hash)
+      }
+      event.preventDefault();
+    });
+  }
+
   /* 08. Password helpers --------------------------------------------------- */
   function isStrongEnough(value) {
     return value.length >= 8 && /[a-z]/i.test(value) && /\d/.test(value);
@@ -651,19 +709,53 @@
       .then(function (data) {
         if (!data) return;
 
-        var link = document.createElement("a");
-        link.className = "btn btn-ghost";
-        link.href = "/account";
-        link.textContent = data.loggedIn ? "Hi, " + String(data.name).split(" ")[0] : "My account";
-        link.title = "Cookies + session demo page";
+        if (data.loggedIn) {
+          // Signed in: the guest-only "Log in" / "Sign up" buttons must go. On the
+          // ASP.NET pages the server already rendered "Hi, name" + "Log out", but the
+          // static pages (index.html, products.html, login.html, signup.html) still
+          // contain the two guest buttons, so remove them and add a Log out button.
+          $$('a[href="login.html"], a[href="/login.html"], a[href="signup.html"], a[href="/signup.html"]', headerActions)
+            .forEach(function (node) { node.parentNode.removeChild(node); });
+
+          if (!headerActions.querySelector('a[href="/logout"]')) {
+            var logout = document.createElement("a");
+            logout.className = "btn btn-primary";
+            logout.href = "/logout";
+            logout.textContent = "Log out";
+            headerActions.appendChild(logout);
+          }
+
+          // The admin also gets the Admin link in the main menu on every page.
+          if (data.isAdmin) {
+            var navList = $("#primaryNav .nav-list");
+            if (navList && !navList.querySelector('a[href="/admin/products"]')) {
+              var adminItem = document.createElement("li");
+              var adminLink = document.createElement("a");
+              adminLink.className = "nav-link";
+              adminLink.href = "/admin/products";
+              adminLink.textContent = "Admin";
+              adminItem.appendChild(adminLink);
+              navList.appendChild(adminItem);
+            }
+          }
+        }
+
+        // "Hi, name" (signed in) / "My account" (guest) — skip if the server already rendered it.
+        if (!headerActions.querySelector('a[href="/account"]') && window.location.pathname !== "/account") {
+          var link = document.createElement("a");
+          link.className = "btn btn-ghost";
+          link.href = "/account";
+          link.textContent = data.loggedIn ? "Hi, " + String(data.name).split(" ")[0] : "My account";
+          link.title = "Account settings, cookies + session";
+
+          headerActions.insertBefore(link, headerActions.firstChild);
+        }
 
         var badge = document.createElement("span");
         badge.className = "session-badge" + (data.loggedIn ? " is-online" : "");
         badge.textContent = data.loggedIn ? "session active" : "guest session";
         badge.title = "Visits this session: " + data.visits + " · session id " + data.sessionId;
-
         headerActions.insertBefore(badge, headerActions.firstChild);
-        headerActions.insertBefore(link, headerActions.firstChild);
       })
       .catch(function () {
         /* static hosting only — the ASP.NET features are simply absent */

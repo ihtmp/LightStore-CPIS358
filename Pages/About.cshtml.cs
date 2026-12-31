@@ -21,13 +21,22 @@ public class AboutModel : PageModel
         ? "form-msg is-success"
         : (ErrorMessage is not null ? "form-msg is-error" : "form-msg");
 
+    // Header state: signed-in users see "Hi, name" + Log out instead of Log in / Sign up.
+    public string? UserName { get; private set; }
+    public bool LoggedIn => UserName is not null;
+    public string FirstName => string.IsNullOrWhiteSpace(UserName) ? "" : UserName.Split(' ')[0];
+
+    private void LoadHeader() => UserName = HttpContext.Session.GetString("UserName");
+
     public void OnGet()
     {
+        LoadHeader();
         SuccessMessage = TempData["ContactOk"] as string;
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
+        LoadHeader();
         var name = (Name ?? "").Trim();
         var email = (Email ?? "").Trim();
         var body = (ContactBody ?? "").Trim();

@@ -33,8 +33,16 @@
         </ul>
       </nav>
       <div class="header-actions">
-        <a class="btn btn-ghost" href="/login.html">Log in</a>
-        <a class="btn btn-primary" href="/signup.html">Sign up</a>
+        @if (Model.LoggedIn)
+        {
+          <a class="btn btn-ghost" href="/account">Hi, @Model.FirstName</a>
+          <a class="btn btn-primary" href="/logout">Log out</a>
+        }
+        else
+        {
+          <a class="btn btn-ghost" href="/login.html">Log in</a>
+          <a class="btn btn-primary" href="/signup.html">Sign up</a>
+        }
       </div>
     </div>
   </header>
@@ -44,8 +52,9 @@
       <div class="container">
         <p class="eyebrow">ASP.NET Core · Cookies &amp; Sessions</p>
         <h1>My account</h1>
-        <p class="lead">This page is rendered by ASP.NET. It shows the live <strong>session</strong> data and the
-          <strong>cookies</strong> your browser is sending back to the server.</p>
+        <p class="lead">This page is rendered by ASP.NET. Signed-in users can <strong>edit their account details</strong>
+          and <strong>change their password</strong> below; the page also shows the live <strong>session</strong> data and
+          the <strong>cookies</strong> your browser is sending back to the server.</p>
 
         @if (Model.JustSignedUp)
         {
@@ -63,7 +72,7 @@
             @if (Model.LoggedIn)
             {
               <h3>Signed in</h3>
-              <p><strong>@Model.UserName</strong><br><span style="color:#9fb0c7">@Model.UserEmail</span></p>
+              <p><strong>@Model.UserName</strong><br><span style="color:#9fb0c7">@Model.UserEmail</span><br><span style="color:#9fb0c7;font-size:0.82rem">@Model.UserPhone · @Model.UserCity</span></p>
             }
             else
             {
@@ -91,6 +100,84 @@
           </div>
         </div>
 
+        @if (Model.LoggedIn)
+        {
+          <h2 style="font-size:1.3rem;margin:1.8rem 0 0.2rem">Account settings</h2>
+          <p style="color:#9fb0c7;font-size:0.92rem;margin-bottom:1rem">Signed in as <strong>@Model.UserEmail</strong> — changes below are saved straight to your row in the <code>Users</code> table.</p>
+
+          <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.4rem">
+            <section class="auth-card" aria-labelledby="profile-title">
+              <h2 id="profile-title" style="font-size:1.15rem">Edit account details</h2>
+              <p style="font-size:0.86rem;color:#9fb0c7">Update your name, email, mobile number or city. Email addresses must stay unique.</p>
+              <form id="profileForm" method="post" asp-page-handler="Profile" novalidate>
+                <div class="form-row">
+                  <label for="profileName">Full name</label>
+                  <input class="input" id="profileName" name="ProfileName" type="text" value="@Model.ProfileName" placeholder="Your full name"
+                         autocomplete="name" required>
+                  <span class="error-msg">Please enter your full name (at least 3 letters).</span>
+                </div>
+                <div class="form-row">
+                  <label for="profileEmail">Email address</label>
+                  <input class="input" id="profileEmail" name="ProfileEmail" type="email" value="@Model.ProfileEmail" placeholder="you@@example.com"
+                         autocomplete="email" required readonly="@(Model.IsAdmin ? "readonly" : null)">
+                  @if (Model.IsAdmin)
+                  {
+                    <span class="label-hint">The admin email is fixed — it identifies the single admin account.</span>
+                  }
+                  <span class="error-msg">Enter a valid email address, e.g. name@@example.com.</span>
+                </div>
+                <div class="form-row">
+                  <label for="profilePhone">Mobile number <span class="label-hint">(Saudi format)</span></label>
+                  <input class="input" id="profilePhone" name="ProfilePhone" type="tel" value="@Model.ProfilePhone" placeholder="05X XXX XXXX"
+                         autocomplete="tel" required>
+                  <span class="error-msg">Use a Saudi number: 05XXXXXXXX or +9665XXXXXXXX.</span>
+                </div>
+                <div class="form-row">
+                  <label for="profileCity">City</label>
+                  <select class="select" id="profileCity" name="ProfileCity" required>
+                    <option value="">Choose your city…</option>
+                    @foreach (var city in new[] { "Jeddah", "Riyadh", "Dammam", "Makkah", "Madinah", "Other" })
+                    {
+                      <option selected="@(string.Equals(Model.ProfileCity, city, StringComparison.OrdinalIgnoreCase))">@city</option>
+                    }
+                  </select>
+                  <span class="error-msg">Please select the city we should deliver to.</span>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Save changes</button>
+                <p class="@Model.ProfileMsgClass" id="profileMsg" role="status">@Model.ProfileMessage</p>
+              </form>
+            </section>
+
+            <section class="auth-card" aria-labelledby="password-title">
+              <h2 id="password-title" style="font-size:1.15rem">Change password</h2>
+              <p style="font-size:0.86rem;color:#9fb0c7">Enter your current password, then choose a new one (8+ characters with letters and numbers).</p>
+              <form id="passwordForm" method="post" asp-page-handler="Password" novalidate>
+                <div class="form-row">
+                  <label for="currentPassword">Current password</label>
+                  <input class="input" id="currentPassword" name="CurrentPassword" type="password" placeholder="••••••••"
+                         autocomplete="current-password" required>
+                  <span class="error-msg">Please enter your current password.</span>
+                </div>
+                <div class="form-row">
+                  <label for="newPassword">New password <span class="label-hint">(8+ characters, letters and numbers)</span></label>
+                  <input class="input" id="newPassword" name="NewPassword" type="password" placeholder="••••••••"
+                         autocomplete="new-password" required minlength="8">
+                  <span class="error-msg">Use at least 8 characters with one letter and one number.</span>
+                </div>
+                <div class="form-row">
+                  <label for="confirmNewPassword">Confirm new password</label>
+                  <input class="input" id="confirmNewPassword" name="ConfirmNewPassword" type="password" placeholder="••••••••"
+                         autocomplete="new-password" required>
+                  <span class="error-msg">The two passwords do not match.</span>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Update password</button>
+                <p class="@Model.PasswordMsgClass" id="passwordMsg" role="status">@Model.PasswordMessage</p>
+              </form>
+            </section>
+          </div>
+        }
+
+        <h2 style="font-size:1.3rem;margin:1.8rem 0 0.2rem">Session &amp; cookies</h2>
         <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.4rem">
           <section class="auth-card" aria-labelledby="cookies-title">
             <h2 id="cookies-title" style="font-size:1.15rem">Cookies received by the server</h2>
@@ -156,5 +243,8 @@
       <p><a href="/index.html">Home</a> · <a href="/products.html">Shop</a> · <a href="/about.html">About us</a>@if (Model.IsAdmin) {<text> · <a href="/admin/products">Admin</a></text>}</p>
     </div>
   </footer>
+
+  <!-- Shared front-end script: header session badge + client-side validation of the account forms -->
+  <script src="/js/main.js"></script>
 </body>
 </html>

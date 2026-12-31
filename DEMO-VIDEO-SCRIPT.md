@@ -39,17 +39,18 @@ The instructor asked for **one short video (1–2 minutes maximum)** recorded wi
 
 ### 0:45–1:00 — Login
 **Do:** Go to **Log in** → enter the admin account `ayman.alhendi.92.aa@gmail.com` / `Light1234`, tick **Keep me signed in** → **Log in**.
-**Show:** redirected to **My account** with *"Signed in — Ayman Ibrahim Alhindi"* and **Role: Admin**.
+**Show:** redirected to **My account** with *"Signed in — Ayman Ibrahim Alhindi"* and **Role: Admin**. Point to the header: the **Log in** and **Sign up** buttons are gone and replaced by **Hi, Ayman** and **Log out** (the same happens on every page — Home, Shop, About us).
 **Say:**
-> "I log in with the admin account. ASP.NET checks the hashed password against the database and redirects me to My account — this account is the only one with the Admin role."
+> "I log in with the admin account. ASP.NET checks the hashed password against the database and redirects me to My account — this account is the only one with the Admin role. After logging in, the Log in and Sign up buttons disappear from the header and become Hi, Ayman and Log out."
 
-### 1:00–1:15 — Sessions & cookies
+### 1:00–1:15 — Account settings, sessions & cookies
 **Do:** On `/account` point to:
+- **Account settings:** the **Edit account details** card (full name, email, phone, city → **Save changes**) and the **Change password** card (current password, new password, confirm → **Update password**)
 - **Session** card (page views + session ID) and **Session values** table (UserId, UserName, UserEmail, Visits)
 - **Cookies received by the server** table (`light_user`, `.LightStore.Session`, `light_last_visit`)
 Then click **Switch to dark** → point to *Theme cookie: dark*.
 **Say:**
-> "This page shows the live session values and every cookie the browser sends back. The session keeps the signed-in user and the page-view counter; the cookies remember me for 30 days and store the theme."
+> "Signed-in users can edit their own account details or change their password here — the values are validated, saved to the Users table, and my session is updated. This page also shows the live session values and every cookie the browser sends back. The session keeps the signed-in user and the page-view counter; the cookies remember me for 30 days and store the theme."
 
 ### 1:15–1:40 — Database CRUD (`/admin/products`)
 **Do:** Click **Open admin (CRUD)**. (Only the admin account `ayman.alhendi.92.aa@gmail.com` sees this button and can open the admin page — a normal sign-up is a customer and gets “Access denied”.)
@@ -77,7 +78,8 @@ Then click **Switch to dark** → point to *Theme cookie: dark*.
 
 - [ ] Navigation
 - [ ] Validation (client + server)
-- [ ] Login
+- [ ] Login (header switches to Hi, name + Log out)
+- [ ] Edit account details / change password (optional — `/account`)
 - [ ] Database: add
 - [ ] Database: retrieve / search
 - [ ] Database: edit
@@ -98,8 +100,8 @@ Then click **Switch to dark** → point to *Theme cookie: dark*.
 1. **0:00** عرّف بنفسك: "أنا أيمن الهندي، الرقم الجامعي 2339267، شعبة IS1، مشروع Light Store لمادة CPIS-358، شغّال محليًا على localhost:8130".
 2. **0:10** تنقّل بين الصفحات من الهيدر: Shop ← About us ← Log in ← Sign up ← Home.
 3. **0:25** Sign up: اضغط Create account فارغ → يظهر الخطأ، ثم جرّب إيميل موجود `demo@lightstore.sa` → الخادم يرفضه ويحفظ القيم.
-4. **0:45** Log in بحساب الأدمن `ayman.alhendi.92.aa@gmail.com / Light1234` مع "Keep me signed in" → ينقلك لصفحة My account (Role: Admin).
-5. **1:00** صفحة الحساب: ورّق على قيم الـ Session والـ Cookies، ثم اضغط Switch to dark لتغيير كوكي الثيم.
+4. **0:45** Log in بحساب الأدمن `ayman.alhendi.92.aa@gmail.com / Light1234` مع "Keep me signed in" → ينقلك لصفحة My account (Role: Admin). لاحظ أن زرّي **Log in** و**Sign up** اختفوا من الهيدر واستُبدلوا بـ **Hi, Ayman** و**Log out** (على كل الصفحات).
+5. **1:00** صفحة الحساب: ورّق على قسم **Account settings** (تعديل بيانات الحساب + تغيير كلمة المرور)، ثم قيم الـ Session والـ Cookies، ثم اضغط Switch to dark لتغيير كوكي الثيم.
 6. **1:15** Open admin (CRUD): أضف منتج `Demo Mouse Pad` بسعر 99 → ابحث عنه → Edit وغيّر السعر إلى 120 → Delete واحذفه.
 7. **1:40** Log out & clear session → تصبح Guest، ولو فتحت `/admin/products` يحوّلك لصفحة تسجيل الدخول (الأدمن الوحيد هو `ayman.alhendi.92.aa@gmail.com`).
 8. **1:55** اذكر رابط GitHub: `github.com/ihtmp/LightStore-CPIS358`.

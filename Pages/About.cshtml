@@ -125,8 +125,16 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.2l2.3 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 7H6"/></svg>
           <span class="cart-count" id="cartCount">0</span>
         </button>
-        <a class="btn btn-ghost" href="login.html">Log in</a>
-        <a class="btn btn-primary" href="signup.html">Sign up</a>
+        @if (Model.LoggedIn)
+        {
+          <a class="btn btn-ghost" href="/account">Hi, @Model.FirstName</a>
+          <a class="btn btn-primary" href="/logout">Log out</a>
+        }
+        else
+        {
+          <a class="btn btn-ghost" href="login.html">Log in</a>
+          <a class="btn btn-primary" href="signup.html">Sign up</a>
+        }
       </div>
     </div>
   </header>

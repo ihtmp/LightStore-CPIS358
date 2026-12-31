@@ -15,6 +15,7 @@ public class ProductsModel : PageModel
     public List<Product> Items { get; set; } = new();
     public string? Query { get; set; }
     public Product? Editing { get; set; }
+    public string FirstName { get; set; } = "";
     public string? Flash { get; set; }
 
     [BindProperty] public int ProductId { get; set; }
@@ -30,6 +31,9 @@ public class ProductsModel : PageModel
     {
         var gate = RequireAdmin();
         if (gate is not null) return gate;
+
+        var userName = HttpContext.Session.GetString("UserName") ?? "";
+        FirstName = userName.Split(' ')[0];
 
         Query = q;
         Flash = TempData["AdminFlash"] as string;

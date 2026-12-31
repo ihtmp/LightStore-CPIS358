@@ -50,12 +50,16 @@ The admin account is the **only** account that can open `/admin/products` and ad
 | About us + contact form | `/about.html` | Razor Page — validates and **INSERTs** the message into the `Messages` table |
 | Log in | `/login.html` | Razor Page — checks the hashed password, starts a **session**, sets the remember-me **cookie** |
 | Sign up | `/signup.html` | Razor Page — validates, hashes the password and **INSERTs** a row into `Users` |
-| My account | `/account` | Live session values, every cookie the browser sends, theme cookie switch, database counters, logout button |
+| My account | `/account` | **Account settings** (signed-in users only): **Edit account details** (full name, email, phone, city → `UPDATE Users`), **Change password** (current password checked, new PBKDF2 hash saved); plus live session values, every cookie the browser sends, theme cookie switch, database counters, logout button |
 | Products admin | `/admin/products` | **Admin account only** (`ayman.alhendi.92.aa@gmail.com`): **CRUD** on the `Products` table — list/read, search, insert, update (Edit), delete. Guests are redirected to login; customer accounts are redirected to `/account` with an “Access denied” message |
 | Log out | `/logout` | Clears the session and deletes the `light_user` cookie |
 | Session status API | `/api/status` | JSON used by the header badge on every page (logged in / guest, visits, session id) |
 
-Every page shares the same header navigation (Home · Shop · About us · My account + Log in / Sign up) and footer, and every page gets a live **“session active / guest session”** badge from `/api/status`. The **Admin** link and the **Open admin (CRUD)** button appear only for the admin account.
+Every page shares the same header navigation (Home · Shop · About us · My account) and footer, and every page gets a live **“session active / guest session”** badge from `/api/status`.
+
+- **Guest header:** Log in + Sign up.
+- **Signed-in header:** the Log in and Sign up buttons are replaced by **Hi, first name** (→ `/account`) and **Log out** — rendered by the server on the Razor pages and swapped by `js/main.js` on the static pages (`index.html`, `products.html`, `login.html`, `signup.html`) using `/api/status`.
+- The **Admin** link and the **Open admin (CRUD)** button appear only for the admin account.
 
 ### Roles — one admin account only
 
@@ -71,11 +75,11 @@ Every page shares the same header navigation (Home · Shop · About us · My acc
 | Requirement | Where to see it |
 |---|---|
 | **Navigation** | Shared header/footer on all pages; banner image map links to About us and Shop; login/sign-up/account links work from every page (Admin link shows only for the admin account). |
-| **Validation** | *Client side (JavaScript):* `js/main.js` validates login, sign-up (`#signupForm`) and contact (`#contactForm`) before posting — email format, Saudi mobile format, password strength, password confirmation, terms. *Server side (ASP.NET):* re-validated in `Signup.cshtml.cs`, `Login.cshtml.cs`, `About.cshtml.cs`; errors are shown with typed values kept. |
+| **Validation** | *Client side (JavaScript):* `js/main.js` validates login, sign-up (`#signupForm`), contact (`#contactForm`) and the account forms (`#profileForm`, `#passwordForm`) before posting — required fields, email format, Saudi mobile format, password strength, password confirmation, terms. *Server side (ASP.NET):* re-validated in `Signup.cshtml.cs`, `Login.cshtml.cs`, `About.cshtml.cs` and `Account.cshtml.cs`; errors are shown with typed values kept. |
 | **Login** | `/login.html` checks the email + PBKDF2-SHA256 hash against the `Users` table, writes the user into the session, optionally sets a 30-day `light_user` cookie, then redirects to `/account`. Wrong credentials are rejected. |
 | **Database — add** | Sign-up inserts a `Users` row; the contact form inserts a `Messages` row; `/admin/products` → **Insert a product** inserts a `Products` row (message: `INSERT: added ...`). |
 | **Database — retrieve / search** | `/admin/products` lists every product; the search box filters by name or category using a real SQL query (`WHERE ... LIKE`). `/account` shows row counts of all three tables. |
-| **Database — edit** | `/admin/products` → **Edit** loads the row into the update form → **UPDATE row** saves it (message: `UPDATE: saved changes ...`). |
+| **Database — edit** | `/admin/products` → **Edit** loads the row into the update form → **UPDATE row** saves it (message: `UPDATE: saved changes ...`). `/account` → **Edit account details** updates the signed-in user's own `Users` row (name, email, phone, city — unique email checked, session + remember-me cookie kept in sync; the admin's email is locked because it is what identifies the single admin account), and **Change password** verifies the current password and saves a new PBKDF2-SHA256 hash. |
 | **Database — delete** | `/admin/products` → **Delete** (with confirmation prompt) removes the row (message: `DELETE: removed product ...`). |
 | **Sessions** | Stores `UserId`, `UserName`, `UserEmail`, `IsAdmin` after login/sign-up, a `Visits` page-view counter and the session id (`.LightStore.Session`, 30-minute idle timeout). `/admin/products` and all its create/update/delete handlers require an admin session: guests are redirected to login, signed-in customers get “Access denied” and are sent to `/account`, and their direct POSTs change nothing. Logout clears the session. |
 | **Cookies** | `light_user` (30-day HttpOnly “keep me signed in”), `light_theme` (light/dark), `light_last_visit` (last account page visit) and `light_last_signup` (last sign-up email). The `/account` page lists every cookie received by the server so it can be checked live. |
@@ -116,7 +120,7 @@ Pages/
   Login.cshtml(.cs)          /login.html   session + remember-me cookie
   Signup.cshtml(.cs)         /signup.html  server validation + INSERT Users
   About.cshtml(.cs)          /about.html   contact form + INSERT Messages
-  Account.cshtml(.cs)        /account      session values, cookie table, theme cookie, logout
+  Account.cshtml(.cs)        /account      edit account details + change password, session values, cookie table, theme cookie, logout
   Logout.cshtml(.cs)         /logout       clears session + cookie
   Admin/Products.cshtml(.cs) /admin/products  admin-only full CRUD + search
 wwwroot/                     the Assignments 1–2 front end, unchanged in design
