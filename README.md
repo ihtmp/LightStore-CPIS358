@@ -45,10 +45,11 @@ The header is rendered by the server on every page, so the same session and the 
 
 **Accounts**
 
-
+| Role | Email | Password | What it can do |
+|---|---|---|---|
 | Demo customer | `demo@lightstore.sa` | `Light1234` | Shop, sign in, view `/account`, log out — **no** access to `/admin/products` |
 
-The admin account is the **only** account that can open `/admin/products` and add, edit or delete products. Any new sign-up from `/signup.html` is a normal customer account.
+The **admin account** is the only one that can open `/admin/products` and add, edit or delete products (`Users.IsAdmin = 1`, seeded from `DbSeeder.AdminEmail`). Its credentials are private and are **not** published in this README. Any new sign-up from `/signup.html` is a normal customer account.
 
 ---
 
@@ -62,7 +63,7 @@ The admin account is the **only** account that can open `/admin/products` and ad
 | Log in | `/login.html` | Razor Page — checks the hashed password, starts a **session**, sets the remember-me **cookie** (`light_user`, 30 days — *Keep me signed in* is ticked by default) and pre-fills the email next time from `light_last_email` |
 | Sign up | `/signup.html` | Razor Page — validates, hashes the password, **INSERTs** a row into `Users`, signs the new customer in and sets the same 30-day `light_user` cookie |
 | My account | `/account` | **Account settings** (signed-in users only): **Edit account details** (full name, email, phone, city → `UPDATE Users`), **Change password** (current password checked, new PBKDF2 hash saved); plus live session values, every cookie the browser sends, theme cookie switch, database counters, logout button |
-| Products admin | `/admin/products` | **Admin account only** (`ayman.alhendi.92.aa@gmail.com`): **CRUD** on the `Products` table — list/read, search, insert, update (Edit), delete. Guests are redirected to login; customer accounts are redirected to `/account` with an “Access denied” message |
+| Products admin | `/admin/products` | **Admin account only** (the single `Users.IsAdmin = 1` account): **CRUD** on the `Products` table — list/read, search, insert, update (Edit), delete. Guests are redirected to login; customer accounts are redirected to `/account` with an “Access denied” message |
 | Log out | `/logout` | Clears the session and deletes the `light_user` cookie (the login box keeps the last email only) |
 | Session status API | `/api/status` | JSON used by the header badge on every page (logged in / guest, visits, session id) |
 
@@ -76,10 +77,10 @@ Every page shares the same header navigation (Home · Shop · About us · My acc
 
 ### Roles — one admin account only
 
-- The single **admin** is the account **`ayman.alhendi.92.aa@gmail.com` / `Light1234`** (`Users.IsAdmin = 1`), seeded automatically on first run (`DbSeeder.EnsureAdmin`).
+- The single **admin** is the account with `Users.IsAdmin = 1` (`DbSeeder.AdminEmail`), seeded automatically on first run (`DbSeeder.EnsureAdmin`). Its credentials are kept private and are not printed in this README (the admin email and password live in `Data/DbSeeder.cs` and in the demo walkthrough).
 - Every account created from `/signup.html` is a normal **customer** (`IsAdmin = 0`) — it can shop, sign in, see `/account` and log out, but cannot open `/admin/products` or run any create/update/delete handler (the server redirects it back to `/account` with “Access denied …”, even if it types the URL or posts the form directly). The seeded `demo@lightstore.sa` account is a customer too.
 - Guests (not signed in) are redirected to `/login.html` from `/admin/products`.
-- Existing `lightstore.db` files are upgraded automatically on startup: the `IsAdmin` column is added if missing (`DbSeeder.UpgradeSchema`) and the admin role is always given to `ayman.alhendi.92.aa@gmail.com` only (`DbSeeder.EnsureAdmin` — the account is created with the default password if it does not exist yet, and any other account is demoted to customer).
+- Existing `lightstore.db` files are upgraded automatically on startup: the `IsAdmin` column is added if missing (`DbSeeder.UpgradeSchema`) and the admin role is always given to the `DbSeeder.AdminEmail` account only (`DbSeeder.EnsureAdmin` — the account is created with the default password if it does not exist yet, and any other account is demoted to customer).
 
 ---
 
@@ -107,7 +108,7 @@ Created and seeded automatically by `Data/DbSeeder.cs` on the first run; the fil
 | Table | Columns | Filled by |
 |---|---|---|
 | `Products` | Id, Name, Category, Price, Description, Badge, ImageUrl, Stock | Seeder (9 rows) + `/admin/products` CRUD |
-| `Users` | Id, FullName, Email (unique), Phone, City, PasswordHash, CreatedAt, IsAdmin | Seeder (admin `ayman.alhendi.92.aa@gmail.com` + demo customer) + `/signup.html` (always `IsAdmin = 0`) |
+| `Users` | Id, FullName, Email (unique), Phone, City, PasswordHash, CreatedAt, IsAdmin | Seeder (the single admin account + demo customer) + `/signup.html` (always `IsAdmin = 0`) |
 | `Messages` | Id, Name, Email, Body, CreatedAt | `/about.html` contact form |
 
 Passwords are stored only as PBKDF2-SHA256 hashes with a random salt (`Security/PasswordHasher.cs`).
