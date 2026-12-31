@@ -32,9 +32,7 @@ Then open **http://localhost:8130** in the browser.
 
 **Accounts**
 
-| Role | Email | Password | What it can do |
-|---|---|---|---|
-| **Admin** (only one) | `ayman.alhendi.92.aa@gmail.com` | `Light1234` | Everything a customer can, **plus** `/admin/products` (open the admin page, insert, search, edit, delete products) |
+
 | Demo customer | `demo@lightstore.sa` | `Light1234` | Shop, sign in, view `/account`, log out — **no** access to `/admin/products` |
 
 The admin account is the **only** account that can open `/admin/products` and add, edit or delete products. Any new sign-up from `/signup.html` is a normal customer account.
