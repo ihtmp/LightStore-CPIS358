@@ -38,7 +38,7 @@ The instructor asked for **one short video (1–2 minutes maximum)** recorded wi
 > "The sign-up form is validated in JavaScript first, then again on the server. This email already exists in the Users table, so ASP.NET Core rejects it and keeps the values I typed. If I use a new email it inserts a new user row."
 
 ### 0:45–1:00 — Login
-**Do:** Go to **Log in** → enter the admin account `ayman.alhendi.92.aa@gmail.com` / `Light1234`, tick **Keep me signed in** → **Log in**.
+**Do:** Go to **Log in** → enter the admin account `ayman.alhendi.92.aa@gmail.com` / `Light1234` (**Keep me signed in** is already ticked) → **Log in**.
 **Show:** redirected to **My account** with *"Signed in — Ayman Ibrahim Alhindi"* and **Role: Admin**. Point to the header: the **Log in** and **Sign up** buttons are gone and replaced by **Hi, Ayman** and **Log out** (the same happens on every page — Home, Shop, About us).
 **Say:**
 > "I log in with the admin account. ASP.NET checks the hashed password against the database and redirects me to My account — this account is the only one with the Admin role. After logging in, the Log in and Sign up buttons disappear from the header and become Hi, Ayman and Log out."
@@ -92,6 +92,7 @@ Then click **Switch to dark** → point to *Theme cookie: dark*.
 
 - Record in landscape, phone steady (stand or prop it), light on the laptop screen, no glare.
 - Zoom the browser at 100–110 % so the text is readable on the video; do not show code or other tabs.
+- Optional: open `http://<PC-IP>:8130` on your phone (same Wi-Fi, e.g. `http://192.168.3.4:8130`) and show the same signed-in session inside the ☰ menu.
 - You do **not** have to show everything in the script word-for-word — the timings are a guide to stay under 2 minutes.
 - **Before recording** you may delete `lightstore.db` so the catalogue starts clean (9 seeded products); the app recreates it on the next run.
 
@@ -100,7 +101,7 @@ Then click **Switch to dark** → point to *Theme cookie: dark*.
 1. **0:00** عرّف بنفسك: "أنا أيمن الهندي، الرقم الجامعي 2339267، شعبة IS1، مشروع Light Store لمادة CPIS-358، شغّال محليًا على localhost:8130".
 2. **0:10** تنقّل بين الصفحات من الهيدر: Shop ← About us ← Log in ← Sign up ← Home.
 3. **0:25** Sign up: اضغط Create account فارغ → يظهر الخطأ، ثم جرّب إيميل موجود `demo@lightstore.sa` → الخادم يرفضه ويحفظ القيم.
-4. **0:45** Log in بحساب الأدمن `ayman.alhendi.92.aa@gmail.com / Light1234` مع "Keep me signed in" → ينقلك لصفحة My account (Role: Admin). لاحظ أن زرّي **Log in** و**Sign up** اختفوا من الهيدر واستُبدلوا بـ **Hi, Ayman** و**Log out** (على كل الصفحات).
+4. **0:45** Log in بحساب الأدمن `ayman.alhendi.92.aa@gmail.com / Light1234` (خيار "Keep me signed in" معلّم تلقائيًا) → ينقلك لصفحة My account (Role: Admin). لاحظ أن زرّي **Log in** و**Sign up** اختفوا من الهيدر واستُبدلوا بـ **Hi, Ayman** و**Log out** (على كل الصفحات، وعلى الجوال داخل قائمة ☰).
 5. **1:00** صفحة الحساب: ورّق على قسم **Account settings** (تعديل بيانات الحساب + تغيير كلمة المرور)، ثم قيم الـ Session والـ Cookies، ثم اضغط Switch to dark لتغيير كوكي الثيم.
 6. **1:15** Open admin (CRUD): أضف منتج `Demo Mouse Pad` بسعر 99 → ابحث عنه → Edit وغيّر السعر إلى 120 → Delete واحذفه.
 7. **1:40** Log out & clear session → تصبح Guest، ولو فتحت `/admin/products` يحوّلك لصفحة تسجيل الدخول (الأدمن الوحيد هو `ayman.alhendi.92.aa@gmail.com`).

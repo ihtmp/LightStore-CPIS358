@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@page "/products.html"
+@model LightStoreAspNet.Pages.ShopModel
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,7 +11,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&family=Space+Grotesk:wght@@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body id="top">
@@ -42,6 +44,21 @@
           </li>
           <li><a class="nav-link" href="about.html">About us</a></li>
           <li><a class="nav-link" href="index.html#faq">FAQ</a></li>
+          @if (Model.IsAdmin)
+          {
+            <li><a class="nav-link" href="/admin/products">Admin</a></li>
+          }
+          @* Shown only in the collapsed (mobile) menu, where the header buttons are hidden. *@
+          @if (Model.LoggedIn)
+          {
+            <li class="nav-account"><a class="nav-link" href="/account">My account (Hi, @Model.FirstName)</a></li>
+            <li class="nav-account"><a class="nav-link" href="/logout">Log out</a></li>
+          }
+          else
+          {
+            <li class="nav-account"><a class="nav-link" href="/login.html">Log in</a></li>
+            <li class="nav-account"><a class="nav-link" href="/signup.html">Sign up</a></li>
+          }
         </ul>
       </nav>
 
@@ -50,8 +67,16 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.2l2.3 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 7H6"/></svg>
           <span class="cart-count" id="cartCount">0</span>
         </button>
-        <a class="btn btn-ghost" href="login.html">Log in</a>
-        <a class="btn btn-primary" href="signup.html">Sign up</a>
+        @if (Model.LoggedIn)
+        {
+          <a class="btn btn-ghost" href="/account">Hi, @Model.FirstName</a>
+          <a class="btn btn-primary" href="/logout">Log out</a>
+        }
+        else
+        {
+          <a class="btn btn-ghost" href="/login.html">Log in</a>
+          <a class="btn btn-primary" href="/signup.html">Sign up</a>
+        }
       </div>
     </div>
   </header>
@@ -399,15 +424,23 @@
         <ul>
           <li><a href="index.html">Home</a></li>
           <li><a href="about.html">About us</a></li>
-          <li><a href="login.html">Log in</a></li>
-          <li><a href="signup.html">Sign up</a></li>
+          @if (Model.LoggedIn)
+          {
+            <li><a href="/account">My account</a></li>
+            <li><a href="/logout">Log out</a></li>
+          }
+          else
+          {
+            <li><a href="/login.html">Log in</a></li>
+            <li><a href="/signup.html">Sign up</a></li>
+          }
         </ul>
       </div>
 
       <div>
         <h3>Contact</h3>
         <ul>
-          <li><a href="mailto:hello@lightstore.sa">hello@lightstore.sa</a></li>
+          <li><a href="mailto:hello@@lightstore.sa">hello@@lightstore.sa</a></li>
           <li><a href="tel:+966500000000">+966 50 000 0000</a></li>
           <li>Jeddah, Saudi Arabia</li>
           <li><a href="about.html#team">Course team</a></li>

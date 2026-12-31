@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LightStoreAspNet.Pages;
 
-public class LoginModel : PageModel
+public class LoginModel : StorePageModel
 {
     private readonly AppDbContext _db;
 
@@ -20,14 +20,23 @@ public class LoginModel : PageModel
     public string? Notice { get; set; }
     public string MsgClass => ErrorMessage is not null ? "form-msg is-error" : "form-msg";
 
+    // "Keep me signed in on this device" is ticked by default so the light_user cookie
+    // remembers the account for 30 days (also on a phone, where tabs are closed often).
+    // The shopper can still untick it for a session-only login.
+    public bool RememberByDefault => true;
+
     public void OnGet()
     {
+        LoadHeader();
         // Message handed over from the admin page when a guest / non-admin is redirected here.
         Notice = TempData["AdminFlash"] as string;
+        // After a logout the email box is pre-filled with the last account used on this device.
+        Email ??= Request.Cookies["light_last_email"];
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
+        LoadHeader();
         var email = (Email ?? "").Trim().ToLowerInvariant();
         var password = Password ?? "";
 
@@ -50,7 +59,7 @@ public class LoginModel : PageModel
         HttpContext.Session.SetString("UserEmail", user.Email);
         HttpContext.Session.SetString("IsAdmin", user.IsAdmin ? "1" : "0");
 
-        // ---- Cookie: optional "keep me signed in" for 30 days ----
+        // ---- Cookie: "keep me signed in" for 30 days (ticked by default) ----
         if (Remember is "on" or "true" or "1")
         {
             Response.Cookies.Append("light_user", user.Email, new CookieOptions
@@ -60,6 +69,14 @@ public class LoginModel : PageModel
                 SameSite = SameSiteMode.Lax
             });
         }
+
+        // Remember the email only (never the password) to pre-fill the login box next time.
+        Response.Cookies.Append("light_last_email", user.Email, new CookieOptions
+        {
+            Expires = DateTimeOffset.UtcNow.AddDays(30),
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax
+        });
 
         return RedirectToPage("/Account");
     }

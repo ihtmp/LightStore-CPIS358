@@ -700,66 +700,74 @@
   }
 
   /* 10. ASP.NET session status (runs on every page) ------------------------ */
-  // /api/status is served by the ASP.NET app. When the same files are opened
-  // from a plain static server the request simply fails and nothing changes.
+  // Every page is rendered by the ASP.NET app, which already writes the right buttons:
+  //   guest        -> "Log in" + "Sign up"
+  //   signed in    -> "Hi, first name" (-> /account) + "Log out"
+  // This refresh keeps the buttons, the Admin link and the session badge in sync after a
+  // back/forward-cache restore, and it is the only place the badge is added.
   var headerActions = $(".header-actions");
+  function renderHeader(data) {
+    if (!headerActions || !data) return;
+
+    // Rebuild the buttons from the live session so stale (cached) markup can never win.
+    $$("a", headerActions).forEach(function (node) { node.parentNode.removeChild(node); });
+    var oldBadge = headerActions.querySelector(".session-badge");
+    if (oldBadge) oldBadge.parentNode.removeChild(oldBadge);
+
+    var cartBtn = headerActions.querySelector(".cart-btn");
+    var anchor = cartBtn ? cartBtn.nextSibling : headerActions.firstChild;
+    function addButton(className, href, text, title) {
+      var link = document.createElement("a");
+      link.className = className;
+      link.href = href;
+      link.textContent = text;
+      if (title) link.title = title;
+      headerActions.insertBefore(link, anchor);
+      anchor = link.nextSibling;
+      return link;
+    }
+
+    if (data.loggedIn) {
+      addButton("btn btn-ghost", "/account", "Hi, " + String(data.name).split(" ")[0], "Account settings, cookies + session");
+      addButton("btn btn-primary", "/logout", "Log out");
+    } else {
+      addButton("btn btn-ghost", "/login.html", "Log in");
+      addButton("btn btn-primary", "/signup.html", "Sign up");
+    }
+
+    // The admin also gets the Admin link in the main menu on every page.
+    if (data.isAdmin) {
+      var navList = $("#primaryNav .nav-list");
+      if (navList && !navList.querySelector('a[href="/admin/products"]')) {
+        var adminItem = document.createElement("li");
+        var adminLink = document.createElement("a");
+        adminLink.className = "nav-link";
+        adminLink.href = "/admin/products";
+        adminLink.textContent = "Admin";
+        adminItem.appendChild(adminLink);
+        navList.appendChild(adminItem);
+      }
+    }
+
+    var badge = document.createElement("span");
+    badge.className = "session-badge" + (data.loggedIn ? " is-online" : "");
+    badge.textContent = data.loggedIn ? "session active" : "guest session";
+    badge.title = "Visits this session: " + data.visits + " · session id " + data.sessionId;
+    headerActions.insertBefore(badge, headerActions.firstChild);
+  }
+
   if (headerActions && window.fetch && /^https?:$/.test(window.location.protocol)) {
-    fetch("/api/status", { headers: { Accept: "application/json" } })
-      .then(function (response) { return response.ok ? response.json() : null; })
-      .then(function (data) {
-        if (!data) return;
-
-        if (data.loggedIn) {
-          // Signed in: the guest-only "Log in" / "Sign up" buttons must go. On the
-          // ASP.NET pages the server already rendered "Hi, name" + "Log out", but the
-          // static pages (index.html, products.html, login.html, signup.html) still
-          // contain the two guest buttons, so remove them and add a Log out button.
-          $$('a[href="login.html"], a[href="/login.html"], a[href="signup.html"], a[href="/signup.html"]', headerActions)
-            .forEach(function (node) { node.parentNode.removeChild(node); });
-
-          if (!headerActions.querySelector('a[href="/logout"]')) {
-            var logout = document.createElement("a");
-            logout.className = "btn btn-primary";
-            logout.href = "/logout";
-            logout.textContent = "Log out";
-            headerActions.appendChild(logout);
-          }
-
-          // The admin also gets the Admin link in the main menu on every page.
-          if (data.isAdmin) {
-            var navList = $("#primaryNav .nav-list");
-            if (navList && !navList.querySelector('a[href="/admin/products"]')) {
-              var adminItem = document.createElement("li");
-              var adminLink = document.createElement("a");
-              adminLink.className = "nav-link";
-              adminLink.href = "/admin/products";
-              adminLink.textContent = "Admin";
-              adminItem.appendChild(adminLink);
-              navList.appendChild(adminItem);
-            }
-          }
-        }
-
-        // "Hi, name" (signed in) / "My account" (guest) — skip if the server already rendered it.
-        if (!headerActions.querySelector('a[href="/account"]') && window.location.pathname !== "/account") {
-          var link = document.createElement("a");
-          link.className = "btn btn-ghost";
-          link.href = "/account";
-          link.textContent = data.loggedIn ? "Hi, " + String(data.name).split(" ")[0] : "My account";
-          link.title = "Account settings, cookies + session";
-
-          headerActions.insertBefore(link, headerActions.firstChild);
-        }
-
-        var badge = document.createElement("span");
-        badge.className = "session-badge" + (data.loggedIn ? " is-online" : "");
-        badge.textContent = data.loggedIn ? "session active" : "guest session";
-        badge.title = "Visits this session: " + data.visits + " · session id " + data.sessionId;
-        headerActions.insertBefore(badge, headerActions.firstChild);
-      })
-      .catch(function () {
-        /* static hosting only — the ASP.NET features are simply absent */
-      });
+    var refreshHeader = function () {
+      fetch("/api/status", { headers: { Accept: "application/json" }, cache: "no-store" })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) { if (data) renderHeader(data); })
+        .catch(function () {
+          /* the server-rendered header stays as it is */
+        });
+    };
+    refreshHeader();
+    // Pages restored from the back/forward cache keep their old DOM: refresh the buttons.
+    window.addEventListener("pageshow", function (event) { if (event.persisted) refreshHeader(); });
   }
 
   /* Keep the footer year current on every page ---------------------------- */

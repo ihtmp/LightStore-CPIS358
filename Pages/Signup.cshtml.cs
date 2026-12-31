@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LightStoreAspNet.Pages;
 
-public class SignupModel : PageModel
+public class SignupModel : StorePageModel
 {
     private readonly AppDbContext _db;
 
@@ -24,10 +24,11 @@ public class SignupModel : PageModel
     public string? ErrorMessage { get; set; }
     public string MsgClass => ErrorMessage is not null ? "form-msg is-error" : "form-msg";
 
-    public void OnGet() { }
+    public void OnGet() => LoadHeader();
 
     public async Task<IActionResult> OnPostAsync()
     {
+        LoadHeader();
         var name = (Name ?? "").Trim();
         var email = (Email ?? "").Trim().ToLowerInvariant();
         var phone = (Phone ?? "").Trim();
@@ -98,6 +99,21 @@ public class SignupModel : PageModel
         HttpContext.Session.SetString("IsAdmin", "0");
 
         Response.Cookies.Append("light_last_signup", email, new CookieOptions
+        {
+            Expires = DateTimeOffset.UtcNow.AddDays(30),
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax
+        });
+
+        // Keep the new customer signed in on this device for 30 days (same light_user cookie as
+        // "Keep me signed in" on the login page) and remember the email for the login box.
+        Response.Cookies.Append("light_user", user.Email, new CookieOptions
+        {
+            Expires = DateTimeOffset.UtcNow.AddDays(30),
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax
+        });
+        Response.Cookies.Append("light_last_email", email, new CookieOptions
         {
             Expires = DateTimeOffset.UtcNow.AddDays(30),
             HttpOnly = true,

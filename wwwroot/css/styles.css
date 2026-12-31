@@ -1135,6 +1135,14 @@ body.no-scroll { overflow: hidden; }
 .session-badge.is-online::before { background: #34d399; box-shadow: 0 0 0.5rem #34d399; }
 @media (max-width: 720px) { .session-badge { display: none; } }
 
+/* Mobile menu: account + log out / log in links (the header buttons are hidden on small screens) */
+.nav-account { display: none; }
+@media (max-width: 880px) {
+  .nav-account { display: block; }
+  .nav-account .nav-link { color: var(--cyan); }
+  .nav-account + .nav-account .nav-link { margin-top: 0.15rem; }
+}
+
 code {
   font-family: "Space Grotesk", ui-monospace, monospace;
   background: rgba(255, 255, 255, 0.06);

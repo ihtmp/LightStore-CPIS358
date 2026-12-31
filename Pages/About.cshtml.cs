@@ -24,9 +24,14 @@ public class AboutModel : PageModel
     // Header state: signed-in users see "Hi, name" + Log out instead of Log in / Sign up.
     public string? UserName { get; private set; }
     public bool LoggedIn => UserName is not null;
+    public bool IsAdmin { get; private set; }
     public string FirstName => string.IsNullOrWhiteSpace(UserName) ? "" : UserName.Split(' ')[0];
 
-    private void LoadHeader() => UserName = HttpContext.Session.GetString("UserName");
+    private void LoadHeader()
+    {
+        UserName = HttpContext.Session.GetString("UserName");
+        IsAdmin = HttpContext.Session.GetString("IsAdmin") == "1";
+    }
 
     public void OnGet()
     {

@@ -27,6 +27,9 @@
           <li><a class="nav-link" href="/products.html">Shop</a></li>
           <li><a class="nav-link" href="/about.html">About us</a></li>
           <li><a class="nav-link" href="/account">My account</a></li>
+          @* Shown only in the collapsed (mobile) menu, where the header buttons are hidden. *@
+          <li class="nav-account"><a class="nav-link" href="/account">My account (Hi, @Model.FirstName)</a></li>
+          <li class="nav-account"><a class="nav-link" href="/logout">Log out</a></li>
         </ul>
       </nav>
       <div class="header-actions">

@@ -1,25 +1,45 @@
 using LightStoreAspNet.Data;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // When hosted (Render, Azure, Docker...) the platform provides the port in PORT.
-// Locally the app keeps using http://localhost:8130 from appsettings.json.
+// Locally the app uses http://*:8130 from appsettings.json: it listens on every network adapter
+// (IPv4 and IPv6), so http://localhost:8130 works on this PC and http://<LAN-IP>:8130 works on a
+// phone connected to the same Wi-Fi.
 var hostedPort = Environment.GetEnvironmentVariable("PORT");
 if (!string.IsNullOrWhiteSpace(hostedPort))
 {
     builder.WebHost.UseUrls($"http://0.0.0.0:{hostedPort}");
 }
 
-builder.Services.AddRazorPages();
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")
-                      ?? "Data Source=lightstore.db"));
+builder.Services.AddRazorPages(options =>
+{
+    // Home.cshtml answers on "/index.html" and also on the bare root "/".
+    options.Conventions.AddPageRoute("/Home", "");
+});
+
+// The SQLite file always lives next to the project (ContentRootPath), no matter which folder
+// the app was started from. Without this, running "dotnet run --project D:\Ai\LightStore-CPIS358"
+// from another directory would silently create a brand-new empty database there, so every
+// account created earlier (customers, edited details, new passwords) would look "lost".
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=lightstore.db";
+var sqliteBuilder = new SqliteConnectionStringBuilder(connectionString);
+if (string.IsNullOrWhiteSpace(sqliteBuilder.DataSource))
+{
+    sqliteBuilder.DataSource = "lightstore.db";
+}
+if (!Path.IsPathRooted(sqliteBuilder.DataSource))
+{
+    sqliteBuilder.DataSource = Path.Combine(builder.Environment.ContentRootPath, sqliteBuilder.DataSource);
+}
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(sqliteBuilder.ToString()));
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.IdleTimeout = TimeSpan.FromHours(8);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
     options.Cookie.Name = ".LightStore.Session";
@@ -41,6 +61,24 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();
+
+// HTML pages depend on who is signed in, so browsers must never reuse a cached copy
+// (the back button, a phone tab restored later, etc. would otherwise show "Log in" again).
+app.Use(async (ctx, next) =>
+{
+    ctx.Response.OnStarting(() =>
+    {
+        var type = ctx.Response.ContentType ?? "";
+        if (type.StartsWith("text/html", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+            ctx.Response.Headers["Pragma"] = "no-cache";
+            ctx.Response.Headers["Expires"] = "0";
+        }
+        return Task.CompletedTask;
+    });
+    await next();
+});
 
 // Cookie based "keep me signed in": rebuild the session from the light_user cookie.
 app.Use(async (ctx, next) =>
@@ -67,6 +105,7 @@ app.Use(async (ctx, next) =>
 app.MapRazorPages();
 
 // Small JSON endpoint used by js/main.js to show the session status badge on every page.
+// (Every page is a Razor Page, so the header itself is already rendered by the server.)
 app.MapGet("/api/status", (HttpContext ctx) =>
 {
     var visits = (ctx.Session.GetInt32("Visits") ?? 0) + 1;
