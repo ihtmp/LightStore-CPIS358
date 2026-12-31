@@ -36,6 +36,8 @@ Then open **http://localhost:8130** in the browser.
 |---|---|
 | `demo@lightstore.sa` | `Light1234` |
 
+This demo account is the **only admin**: it is the only account that can open `/admin/products` and add, edit or delete products. Any new sign-up is a normal customer account.
+
 ---
 
 ## 2. Pages
@@ -48,11 +50,18 @@ Then open **http://localhost:8130** in the browser.
 | Log in | `/login.html` | Razor Page — checks the hashed password, starts a **session**, sets the remember-me **cookie** |
 | Sign up | `/signup.html` | Razor Page — validates, hashes the password and **INSERTs** a row into `Users` |
 | My account | `/account` | Live session values, every cookie the browser sends, theme cookie switch, database counters, logout button |
-| Products admin | `/admin/products` | **CRUD** on the `Products` table: list/read, search, insert, update (Edit), delete |
+| Products admin | `/admin/products` | **Admin account only** (`demo@lightstore.sa`): **CRUD** on the `Products` table — list/read, search, insert, update (Edit), delete. Guests are redirected to login; customer accounts are redirected to `/account` with an “Access denied” message |
 | Log out | `/logout` | Clears the session and deletes the `light_user` cookie |
 | Session status API | `/api/status` | JSON used by the header badge on every page (logged in / guest, visits, session id) |
 
-Every page shares the same header navigation (Home · Shop · About us · Admin/My account + Log in / Sign up) and footer, and every page gets a live **“session active / guest session”** badge from `/api/status`.
+Every page shares the same header navigation (Home · Shop · About us · My account + Log in / Sign up) and footer, and every page gets a live **“session active / guest session”** badge from `/api/status`. The **Admin** link and the **Open admin (CRUD)** button appear only for the admin account.
+
+### Roles — one admin account only
+
+- The single **admin** is the seeded account **`demo@lightstore.sa` / `Light1234`** (`Users.IsAdmin = 1`).
+- Every account created from `/signup.html` is a normal **customer** (`IsAdmin = 0`) — it can shop, sign in, see `/account` and log out, but cannot open `/admin/products` or run any create/update/delete handler (the server redirects it back to `/account` with “Access denied …”, even if it types the URL or posts the form directly).
+- Guests (not signed in) are redirected to `/login.html` from `/admin/products`.
+- Existing `lightstore.db` files created before the `IsAdmin` column existed are upgraded automatically on startup (`DbSeeder.UpgradeSchema`).
 
 ---
 
@@ -60,14 +69,14 @@ Every page shares the same header navigation (Home · Shop · About us · Admin/
 
 | Requirement | Where to see it |
 |---|---|
-| **Navigation** | Shared header/footer on all pages; banner image map links to About us and Shop; login/sign-up/account/admin links work from every page. |
+| **Navigation** | Shared header/footer on all pages; banner image map links to About us and Shop; login/sign-up/account links work from every page (Admin link shows only for the admin account). |
 | **Validation** | *Client side (JavaScript):* `js/main.js` validates login, sign-up (`#signupForm`) and contact (`#contactForm`) before posting — email format, Saudi mobile format, password strength, password confirmation, terms. *Server side (ASP.NET):* re-validated in `Signup.cshtml.cs`, `Login.cshtml.cs`, `About.cshtml.cs`; errors are shown with typed values kept. |
 | **Login** | `/login.html` checks the email + PBKDF2-SHA256 hash against the `Users` table, writes the user into the session, optionally sets a 30-day `light_user` cookie, then redirects to `/account`. Wrong credentials are rejected. |
 | **Database — add** | Sign-up inserts a `Users` row; the contact form inserts a `Messages` row; `/admin/products` → **Insert a product** inserts a `Products` row (message: `INSERT: added ...`). |
 | **Database — retrieve / search** | `/admin/products` lists every product; the search box filters by name or category using a real SQL query (`WHERE ... LIKE`). `/account` shows row counts of all three tables. |
 | **Database — edit** | `/admin/products` → **Edit** loads the row into the update form → **UPDATE row** saves it (message: `UPDATE: saved changes ...`). |
 | **Database — delete** | `/admin/products` → **Delete** (with confirmation prompt) removes the row (message: `DELETE: removed product ...`). |
-| **Sessions** | Stores `UserId`, `UserName`, `UserEmail` after login/sign-up, a `Visits` page-view counter and the session id (`.LightStore.Session`, 30-minute idle timeout). The admin page refuses writes from a guest and redirects to login. Logout clears the session. |
+| **Sessions** | Stores `UserId`, `UserName`, `UserEmail`, `IsAdmin` after login/sign-up, a `Visits` page-view counter and the session id (`.LightStore.Session`, 30-minute idle timeout). `/admin/products` and all its create/update/delete handlers require an admin session: guests are redirected to login, signed-in customers get “Access denied” and are sent to `/account`, and their direct POSTs change nothing. Logout clears the session. |
 | **Cookies** | `light_user` (30-day HttpOnly “keep me signed in”), `light_theme` (light/dark), `light_last_visit` (last account page visit) and `light_last_signup` (last sign-up email). The `/account` page lists every cookie received by the server so it can be checked live. |
 | **Logout** | The **Log out & clear session** button on `/account` (or `GET /logout`) clears the session, deletes `light_user` and returns the site to guest mode. |
 
@@ -80,7 +89,7 @@ Created and seeded automatically by `Data/DbSeeder.cs` on the first run; the fil
 | Table | Columns | Filled by |
 |---|---|---|
 | `Products` | Id, Name, Category, Price, Description, Badge, ImageUrl, Stock | Seeder (9 rows) + `/admin/products` CRUD |
-| `Users` | Id, FullName, Email (unique), Phone, City, PasswordHash, CreatedAt | Seeder (demo account) + `/signup.html` |
+| `Users` | Id, FullName, Email (unique), Phone, City, PasswordHash, CreatedAt, IsAdmin | Seeder (demo account = the only admin) + `/signup.html` (always `IsAdmin = 0`) |
 | `Messages` | Id, Name, Email, Body, CreatedAt | `/about.html` contact form |
 
 Passwords are stored only as PBKDF2-SHA256 hashes with a random salt (`Security/PasswordHasher.cs`).
@@ -108,7 +117,7 @@ Pages/
   About.cshtml(.cs)          /about.html   contact form + INSERT Messages
   Account.cshtml(.cs)        /account      session values, cookie table, theme cookie, logout
   Logout.cshtml(.cs)         /logout       clears session + cookie
-  Admin/Products.cshtml(.cs) /admin/products  full CRUD + search
+  Admin/Products.cshtml(.cs) /admin/products  admin-only full CRUD + search
 wwwroot/                     the Assignments 1–2 front end, unchanged in design
   index.html, products.html, css/styles.css, js/main.js, assets/img/
 docs/

@@ -1,11 +1,47 @@
 using LightStoreAspNet.Models;
 using LightStoreAspNet.Security;
+using Microsoft.EntityFrameworkCore;
 
 namespace LightStoreAspNet.Data;
 
 /// <summary>Creates the SQLite schema data the first time the app runs.</summary>
 public static class DbSeeder
 {
+    /// <summary>The one and only admin account. Every new sign-up is a normal customer.</summary>
+    public const string AdminEmail = "demo@lightstore.sa";
+
+    /// <summary>
+    /// Keeps database files that were created before the IsAdmin column existed usable:
+    /// adds the column and marks the demo account as the admin.
+    /// </summary>
+    public static void UpgradeSchema(AppDbContext db)
+    {
+        var conn = db.Database.GetDbConnection();
+        var wasOpen = conn.State == System.Data.ConnectionState.Open;
+        if (!wasOpen) conn.Open();
+        try
+        {
+            bool hasColumn;
+            using (var check = conn.CreateCommand())
+            {
+                check.CommandText = "SELECT COUNT(*) FROM pragma_table_info('Users') WHERE name = 'IsAdmin'";
+                hasColumn = Convert.ToInt32(check.ExecuteScalar()) > 0;
+            }
+            if (!hasColumn)
+            {
+                using var alter = conn.CreateCommand();
+                alter.CommandText =
+                    "ALTER TABLE Users ADD COLUMN IsAdmin INTEGER NOT NULL DEFAULT 0;" +
+                    $"UPDATE Users SET IsAdmin = 1 WHERE lower(Email) = '{AdminEmail}';";
+                alter.ExecuteNonQuery();
+            }
+        }
+        finally
+        {
+            if (!wasOpen) conn.Close();
+        }
+    }
+
     public static void Seed(AppDbContext db)
     {
         if (!db.Products.Any())
@@ -28,10 +64,11 @@ public static class DbSeeder
             db.Users.Add(new UserAccount
             {
                 FullName = "Demo Student",
-                Email = "demo@lightstore.sa",
+                Email = AdminEmail,
                 Phone = "0500000000",
                 City = "Jeddah",
-                PasswordHash = PasswordHasher.Hash("Light1234")
+                PasswordHash = PasswordHasher.Hash("Light1234"),
+                IsAdmin = true
             });
         }
 

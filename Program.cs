@@ -32,6 +32,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+    DbSeeder.UpgradeSchema(db);
     DbSeeder.Seed(db);
 }
 
@@ -55,6 +56,7 @@ app.Use(async (ctx, next) =>
                 ctx.Session.SetInt32("UserId", user.Id);
                 ctx.Session.SetString("UserName", user.FullName);
                 ctx.Session.SetString("UserEmail", user.Email);
+                ctx.Session.SetString("IsAdmin", user.IsAdmin ? "1" : "0");
             }
         }
     }
@@ -75,6 +77,7 @@ app.MapGet("/api/status", (HttpContext ctx) =>
         loggedIn = name is not null,
         name,
         email = ctx.Session.GetString("UserEmail"),
+        isAdmin = ctx.Session.GetString("IsAdmin") == "1",
         visits,
         theme = ctx.Request.Cookies["light_theme"] ?? "light",
         sessionId = ctx.Session.Id

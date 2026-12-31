@@ -91,9 +91,11 @@ public class SignupModel : PageModel
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
 
+        // New sign-ups are always normal customers, never admins.
         HttpContext.Session.SetInt32("UserId", user.Id);
         HttpContext.Session.SetString("UserName", user.FullName);
         HttpContext.Session.SetString("UserEmail", user.Email);
+        HttpContext.Session.SetString("IsAdmin", "0");
 
         Response.Cookies.Append("light_last_signup", email, new CookieOptions
         {

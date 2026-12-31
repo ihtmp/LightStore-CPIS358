@@ -48,14 +48,6 @@
           <p class="form-msg is-success" style="display:block">@Model.Flash</p>
         }
 
-        @if (!Model.IsLoggedIn)
-        {
-          <p class="form-msg is-error" style="display:block">
-            You are browsing as a guest. <a href="/login.html">Log in</a> with
-            <strong>demo@lightstore.sa / Light1234</strong> to insert, update or delete rows.
-          </p>
-        }
-
         <form method="get" style="display:flex;gap:0.6rem;flex-wrap:wrap;margin:1.4rem 0">
           <input class="input search-input" name="q" value="@Model.Query" placeholder="Search by name or category…" style="max-width:340px">
           <button class="btn btn-primary" type="submit">Search</button>

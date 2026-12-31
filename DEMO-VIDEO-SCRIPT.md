@@ -51,20 +51,20 @@ Then click **Switch to dark** → point to *Theme cookie: dark*.
 > "This page shows the live session values and every cookie the browser sends back. The session keeps the signed-in user and the page-view counter; the cookies remember me for 30 days and store the theme."
 
 ### 1:15–1:40 — Database CRUD (`/admin/products`)
-**Do:** Click **Open admin (CRUD)**.
+**Do:** Click **Open admin (CRUD)**. (Only the admin account `demo@lightstore.sa` sees this button and can open the admin page — a normal sign-up is a customer and gets “Access denied”.)
 1. **Add:** In *Insert a product* type Name `Demo Mouse Pad`, Price `99`, Stock `5`, Description `Recorded for the demo`, then **INSERT row** → the green message *"INSERT: added …"* and the new row appear.
 2. **Retrieve / search:** Type `Demo` in the search box → **Search** → only the new row shows.
 3. **Edit:** Click **Edit** → change Price to `120` → **UPDATE row** → the price updates and the message *"UPDATE: saved changes …"* shows.
 4. **Delete:** Click **Delete** on the new row → confirm the browser prompt → the row is removed.
 
 **Say:**
-> "This admin page runs all the database operations on the SQLite Products table through Entity Framework Core: insert a new product, search to retrieve it, edit it to update the price, and delete it. All writes require the active session."
+> "This admin page runs all the database operations on the SQLite Products table through Entity Framework Core: insert a new product, search to retrieve it, edit it to update the price, and delete it. It is restricted to the admin account only — guest and customer sessions are rejected."
 
 ### 1:40–1:55 — Logout
 **Do:** Go to **My account** → click **Log out & clear session**.
-**Show:** the account page now shows **Guest**; open `/admin/products` and point to the yellow warning *"You are browsing as a guest…"*.
+**Show:** the account page now shows **Guest**; open `/admin/products` and show that it redirects to the login page with *"Please log in with the admin account…"*.
 **Say:**
-> "Logging out clears the session and deletes the remember-me cookie. As a guest the admin page is read-only and any write is blocked."
+> "Logging out clears the session and deletes the remember-me cookie. As a guest the admin page redirects me to the login page, so nobody can reach the database without the admin account."
 
 ### 1:55–2:00 — Close
 **Say:**
@@ -100,5 +100,5 @@ Then click **Switch to dark** → point to *Theme cookie: dark*.
 4. **0:45** Log in بحساب `demo@lightstore.sa / Light1234` مع "Keep me signed in" → ينقلك لصفحة My account.
 5. **1:00** صفحة الحساب: ورّق على قيم الـ Session والـ Cookies، ثم اضغط Switch to dark لتغيير كوكي الثيم.
 6. **1:15** Open admin (CRUD): أضف منتج `Demo Mouse Pad` بسعر 99 → ابحث عنه → Edit وغيّر السعر إلى 120 → Delete واحذفه.
-7. **1:40** Log out & clear session → تصبح Guest وتحذير الأدمن يظهر.
+7. **1:40** Log out & clear session → تصبح Guest، ولو فتحت `/admin/products` يحوّلك لصفحة تسجيل الدخول (الأدمن فقط هو حساب `demo@lightstore.sa`).
 8. **1:55** اذكر رابط GitHub: `github.com/ihtmp/LightStore-CPIS358`.

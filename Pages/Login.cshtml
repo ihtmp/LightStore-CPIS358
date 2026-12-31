@@ -90,6 +90,11 @@
         <h2 id="form-title">Sign in</h2>
         <p>Use the email you registered with. Demo credentials: <strong>demo@@lightstore.sa</strong> / <strong>Light1234</strong></p>
 
+        @if (!string.IsNullOrEmpty(Model.Notice))
+        {
+          <p class="form-msg is-error" role="status" style="display:block">@Model.Notice</p>
+        }
+
         <!-- novalidate: validation is handled by js/main.js so messages are custom -->
         <form id="loginForm" method="post" novalidate>
           @Html.AntiForgeryToken()

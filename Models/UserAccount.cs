@@ -9,5 +9,7 @@ public class UserAccount
     public string? Phone { get; set; }
     public string? City { get; set; }
     public string PasswordHash { get; set; } = "";
+    /// <summary>Only the single admin account can open /admin/products and write to the catalogue.</summary>
+    public bool IsAdmin { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

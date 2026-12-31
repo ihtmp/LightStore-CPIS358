@@ -15,6 +15,8 @@ public class AccountModel : PageModel
     public string? UserEmail { get; set; }
     public int Visits { get; set; }
     public string SessionId { get; set; } = "";
+    public bool IsAdmin { get; set; }
+    public string? Notice { get; set; }
     public string Theme { get; set; } = "light";
     public string? LastVisitCookie { get; set; }
     public string? RememberedCookie { get; set; }
@@ -30,10 +32,12 @@ public class AccountModel : PageModel
     public void OnGet(int? welcome)
     {
         JustSignedUp = welcome == 1;
+        Notice = TempData["AdminFlash"] as string;
 
         UserName = HttpContext.Session.GetString("UserName");
         UserEmail = HttpContext.Session.GetString("UserEmail");
         LoggedIn = UserName is not null;
+        IsAdmin = HttpContext.Session.GetString("IsAdmin") == "1";
         Visits = HttpContext.Session.GetInt32("Visits") ?? 0;
         SessionId = HttpContext.Session.Id;
 

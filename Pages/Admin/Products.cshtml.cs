@@ -15,7 +15,6 @@ public class ProductsModel : PageModel
     public List<Product> Items { get; set; } = new();
     public string? Query { get; set; }
     public Product? Editing { get; set; }
-    public bool IsLoggedIn { get; set; }
     public string? Flash { get; set; }
 
     [BindProperty] public int ProductId { get; set; }
@@ -27,10 +26,12 @@ public class ProductsModel : PageModel
     [BindProperty] public string? ImageUrl { get; set; }
     [BindProperty] public int Stock { get; set; } = 10;
 
-    public async Task OnGetAsync(string? q, int? edit)
+    public async Task<IActionResult> OnGetAsync(string? q, int? edit)
     {
+        var gate = RequireAdmin();
+        if (gate is not null) return gate;
+
         Query = q;
-        IsLoggedIn = HttpContext.Session.GetString("UserName") is not null;
         Flash = TempData["AdminFlash"] as string;
 
         var query = _db.Products.AsQueryable();
@@ -48,14 +49,25 @@ public class ProductsModel : PageModel
         {
             Editing = await _db.Products.FindAsync(edit.Value);
         }
+
+        return Page();
     }
 
-    private IActionResult? RequireLogin()
+    /// <summary>
+    /// Only the single admin account (demo@lightstore.sa) may open this page or run any handler.
+    /// Guests are sent to the login page; signed-in customer accounts are sent back to /account.
+    /// </summary>
+    private IActionResult? RequireAdmin()
     {
         if (HttpContext.Session.GetString("UserName") is null)
         {
-            TempData["AdminFlash"] = "Please log in first — writing to the database requires a session.";
+            TempData["AdminFlash"] = "Please log in with the admin account (demo@lightstore.sa) to open the products admin.";
             return RedirectToPage("/Login");
+        }
+        if (HttpContext.Session.GetString("IsAdmin") != "1")
+        {
+            TempData["AdminFlash"] = "Access denied: the products admin is only available to the admin account (demo@lightstore.sa). You are signed in with a normal customer account.";
+            return Redirect("/account");
         }
         return null;
     }
@@ -63,7 +75,7 @@ public class ProductsModel : PageModel
     // ---- CREATE / INSERT ----
     public async Task<IActionResult> OnPostCreateAsync()
     {
-        var gate = RequireLogin();
+        var gate = RequireAdmin();
         if (gate is not null) return gate;
 
         if (string.IsNullOrWhiteSpace(ProductName))
@@ -98,7 +110,7 @@ public class ProductsModel : PageModel
     // ---- UPDATE ----
     public async Task<IActionResult> OnPostUpdateAsync()
     {
-        var gate = RequireLogin();
+        var gate = RequireAdmin();
         if (gate is not null) return gate;
 
         var existing = await _db.Products.FindAsync(ProductId);
@@ -124,7 +136,7 @@ public class ProductsModel : PageModel
     // ---- DELETE ----
     public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
-        var gate = RequireLogin();
+        var gate = RequireAdmin();
         if (gate is not null) return gate;
 
         var existing = await _db.Products.FindAsync(id);

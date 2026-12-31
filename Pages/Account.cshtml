@@ -26,7 +26,10 @@
           <li><a class="nav-link" href="/index.html">Home</a></li>
           <li><a class="nav-link" href="/products.html">Shop</a></li>
           <li><a class="nav-link" href="/about.html">About us</a></li>
-          <li><a class="nav-link" href="/admin/products">Admin</a></li>
+          @if (Model.IsAdmin)
+          {
+            <li><a class="nav-link" href="/admin/products">Admin</a></li>
+          }
         </ul>
       </nav>
       <div class="header-actions">
@@ -47,6 +50,11 @@
         @if (Model.JustSignedUp)
         {
           <p class="form-msg is-success" style="display:block">Account created and saved in the SQLite database. Welcome, @Model.UserName!</p>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Notice))
+        {
+          <p class="form-msg is-error" role="status" style="display:block">@Model.Notice</p>
         }
 
         <div class="grid grid-4" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.6rem 0">
@@ -119,12 +127,16 @@
                   <tr><td>UserId</td><td>@(Model.LoggedIn ? "set" : "—")</td></tr>
                   <tr><td>UserName</td><td>@(Model.UserName ?? "—")</td></tr>
                   <tr><td>UserEmail</td><td>@(Model.UserEmail ?? "—")</td></tr>
+                  <tr><td>Role</td><td>@(Model.IsAdmin ? "Admin" : (Model.LoggedIn ? "Customer" : "Guest"))</td></tr>
                   <tr><td>Visits</td><td>@Model.Visits</td></tr>
                 </tbody>
               </table>
             </div>
             <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.2rem">
-              <a class="btn btn-primary" href="/admin/products">Open admin (CRUD)</a>
+              @if (Model.IsAdmin)
+              {
+                <a class="btn btn-primary" href="/admin/products">Open admin (CRUD)</a>
+              }
               @if (Model.LoggedIn)
               {
                 <form method="post" asp-page-handler="Logout">
@@ -141,7 +153,7 @@
   <footer class="site-footer">
     <div class="container footer-bottom" style="border-top:0;padding-top:2rem">
       <p>© 2026 Light Store — CPIS-358 course project.</p>
-      <p><a href="/index.html">Home</a> · <a href="/products.html">Shop</a> · <a href="/about.html">About us</a> · <a href="/admin/products">Admin</a></p>
+      <p><a href="/index.html">Home</a> · <a href="/products.html">Shop</a> · <a href="/about.html">About us</a>@if (Model.IsAdmin) {<text> · <a href="/admin/products">Admin</a></text>}</p>
     </div>
   </footer>
 </body>

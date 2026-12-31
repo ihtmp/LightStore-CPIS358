@@ -17,9 +17,14 @@ public class LoginModel : PageModel
     [BindProperty(Name = "remember")] public string? Remember { get; set; }
 
     public string? ErrorMessage { get; set; }
+    public string? Notice { get; set; }
     public string MsgClass => ErrorMessage is not null ? "form-msg is-error" : "form-msg";
 
-    public void OnGet() { }
+    public void OnGet()
+    {
+        // Message handed over from the admin page when a guest / non-admin is redirected here.
+        Notice = TempData["AdminFlash"] as string;
+    }
 
     public async Task<IActionResult> OnPostAsync()
     {
@@ -43,6 +48,7 @@ public class LoginModel : PageModel
         HttpContext.Session.SetInt32("UserId", user.Id);
         HttpContext.Session.SetString("UserName", user.FullName);
         HttpContext.Session.SetString("UserEmail", user.Email);
+        HttpContext.Session.SetString("IsAdmin", user.IsAdmin ? "1" : "0");
 
         // ---- Cookie: optional "keep me signed in" for 30 days ----
         if (Remember is "on" or "true" or "1")
