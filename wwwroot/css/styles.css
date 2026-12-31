@@ -52,7 +52,10 @@
 *::after { box-sizing: border-box; }
 
 html {
-  scroll-behavior: smooth;
+  /* Deliberately NO global `scroll-behavior: smooth`: on phones it makes the page
+     overshoot to the bottom when the soft keyboard opens on a focused field
+     (the tap after the jump can land on the footer link "Home"). Only "Back to top"
+     scrolls smoothly, through window.scrollTo({ behavior: "smooth" }) in main.js. */
   scroll-padding-top: calc(var(--header-h) + 16px);
 }
 
@@ -553,6 +556,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
   outline: none;
   border-color: var(--cyan);
   box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.12);
+}
+/* When the phone browser scrolls a focused field into view, leave room for the sticky
+   header above it, and do not wait for a double-tap to start typing. */
+.input, .select, .textarea {
+  scroll-margin-top: calc(var(--header-h) + 24px);
+  touch-action: manipulation;
 }
 .search-input { min-width: 240px; }
 .select { cursor: pointer; }
@@ -1069,15 +1078,16 @@ body.no-scroll { overflow: hidden; }
     transform: translateY(-12px);
     opacity: 0;
     visibility: hidden;
+    pointer-events: none; /* closed menu: never catch taps meant for the page underneath */
     transition: all 0.22s ease;
   }
-  .nav.is-open { transform: translateY(0); opacity: 1; visibility: visible; }
+  .nav.is-open { transform: translateY(0); opacity: 1; visibility: visible; pointer-events: auto; }
   .nav-list { flex-direction: column; align-items: stretch; gap: 0.15rem; }
   .nav-link { padding: 0.75rem 0.8rem; font-size: 1rem; }
   .dropdown {
     position: static;
     opacity: 1;
-    visibility: visible;
+    visibility: inherit; /* follow the ☰ menu: hidden while it is closed, shown when it is open */
     transform: none;
     box-shadow: none;
     background: rgba(255, 255, 255, 0.03);
@@ -1141,6 +1151,13 @@ body.no-scroll { overflow: hidden; }
   .nav-account { display: block; }
   .nav-account .nav-link { color: var(--cyan); }
   .nav-account + .nav-account .nav-link { margin-top: 0.15rem; }
+
+  /* Phone form controls: 16px is the threshold below which iOS Safari zooms the whole
+     page when a field is focused (which also leaves the page scrolled sideways/down).
+     Keeping 16px means tapping Email / Password only opens the keyboard. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea { font-size: 16px; }
 }
 
 code {
