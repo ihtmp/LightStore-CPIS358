@@ -1,0 +1,12 @@
+# Render Blueprint — publishes Light Store as a free Docker web service.
+# One click: https://render.com/deploy?repo=https://github.com/ihtmp/LightStore-CPIS358
+# The service name below is what makes the public URL  https://lightstore.onrender.com
+services:
+  - type: web
+    name: lightstore
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true

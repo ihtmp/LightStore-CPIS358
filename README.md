@@ -43,6 +43,17 @@ Then open **http://localhost:8130** in the browser.
 
 The header is rendered by the server on every page, so the same session and the **Keep me signed in** cookie work identically on the phone. On small screens the account links (**My account**, **Log out** / **Log in**, **Sign up**) are inside the ☰ menu.
 
+### Put the site online (free, link named `lightstore`)
+
+`render.yaml` in this repository is a free **Render Blueprint** named **`lightstore`**, so the same app can be published at **`https://lightstore.onrender.com`** — reachable from anywhere, without keeping this PC on:
+
+1. Open <https://render.com/deploy?repo=https://github.com/ihtmp/LightStore-CPIS358> and sign in with GitHub (authorise access to `ihtmp/LightStore-CPIS358` if asked).
+2. Keep the blueprint values (service name `lightstore`, **Free** plan) and click **Apply** / **Deploy**.
+3. After the first Docker build (2–3 minutes) the site is live at `https://lightstore.onrender.com`.
+
+- The Render free plan sleeps after 15 minutes without visitors; the next visit wakes it in about 30–60 seconds.
+- Inside a hosted container the SQLite database is recreated on every deploy / restart: the 9 seeded products, the single admin account and the demo customer come back automatically (accounts created on the live site are not permanent).
+
 **Accounts**
 
 | Role | Email | Password | What it can do |
