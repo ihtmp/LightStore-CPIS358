@@ -140,11 +140,12 @@ More screenshots (login, contact success, search, sitemap, contribution calendar
 | Assignment 2 — JavaScript & GitHub | [`docs/reports/Assignment2-Report.docx`](docs/reports/Assignment2-Report.docx) | [`docs/evidence/assignment2/`](docs/evidence/assignment2/) |
 | Assignment 3 — ASP.NET Core, forms, CRUD, cookies, sessions | [`docs/reports/Assignment3-Report.docx`](docs/reports/Assignment3-Report.docx) | [`docs/evidence/assignment3/`](docs/evidence/assignment3/) |
 
-The earlier assignment repositories are kept separately:
+The Assignment 2 and Assignment 3 repositories are also kept separately:
 
-- Assignment 1: https://github.com/ihtmp/CPIS358-Assignment1
-- Assignment 2 (static website): https://github.com/ihtmp/Lightstore_js
-- Assignment 3 (ASP.NET Core app): https://github.com/ihtmp/Lightstore_AspNet
+- Assignment 2 — static website (HTML, CSS, JavaScript): https://github.com/ihtmp/Lightstore_js
+- Assignment 3 — ASP.NET Core app: https://github.com/ihtmp/Lightstore_AspNet
+
+Assignment 1 (the HTML/CSS website) is documented in `docs/reports/Assignment1-Report.docx` with its sitemap in `docs/evidence/assignment1/`; its pages are part of the same website code in `wwwroot/`.
 
 This repository (**LightStore-CPIS358**) is the single final repository that combines the complete work: final website code, database layer, reports and evidence.
 
