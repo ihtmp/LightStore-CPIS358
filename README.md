@@ -27,16 +27,17 @@ dotnet run
 Then open **http://localhost:8130** in the browser.
 
 - On Windows you can also double-click / run `.\run.ps1` (it finds the .NET SDK even if it is only installed in `%USERPROFILE%\.dotnet`).
-- On the first run the app creates `lightstore.db` automatically and seeds it with **9 products** and **1 demo account**. Delete `lightstore.db` to start again from a clean database.
+- On the first run the app creates `lightstore.db` automatically and seeds it with **9 products**, **1 admin account** and **1 demo customer account**. Delete `lightstore.db` to start again from a clean database.
 - The app listens on `http://localhost:8130` (set in `appsettings.json`; a `PORT` environment variable overrides it when hosted).
 
-**Demo account**
+**Accounts**
 
-| Email | Password |
-|---|---|
-| `demo@lightstore.sa` | `Light1234` |
+| Role | Email | Password | What it can do |
+|---|---|---|---|
+| **Admin** (only one) | `ayman.alhendi.92.aa@gmail.com` | `Light1234` | Everything a customer can, **plus** `/admin/products` (open the admin page, insert, search, edit, delete products) |
+| Demo customer | `demo@lightstore.sa` | `Light1234` | Shop, sign in, view `/account`, log out — **no** access to `/admin/products` |
 
-This demo account is the **only admin**: it is the only account that can open `/admin/products` and add, edit or delete products. Any new sign-up is a normal customer account.
+The admin account is the **only** account that can open `/admin/products` and add, edit or delete products. Any new sign-up from `/signup.html` is a normal customer account.
 
 ---
 
@@ -50,7 +51,7 @@ This demo account is the **only admin**: it is the only account that can open `/
 | Log in | `/login.html` | Razor Page — checks the hashed password, starts a **session**, sets the remember-me **cookie** |
 | Sign up | `/signup.html` | Razor Page — validates, hashes the password and **INSERTs** a row into `Users` |
 | My account | `/account` | Live session values, every cookie the browser sends, theme cookie switch, database counters, logout button |
-| Products admin | `/admin/products` | **Admin account only** (`demo@lightstore.sa`): **CRUD** on the `Products` table — list/read, search, insert, update (Edit), delete. Guests are redirected to login; customer accounts are redirected to `/account` with an “Access denied” message |
+| Products admin | `/admin/products` | **Admin account only** (`ayman.alhendi.92.aa@gmail.com`): **CRUD** on the `Products` table — list/read, search, insert, update (Edit), delete. Guests are redirected to login; customer accounts are redirected to `/account` with an “Access denied” message |
 | Log out | `/logout` | Clears the session and deletes the `light_user` cookie |
 | Session status API | `/api/status` | JSON used by the header badge on every page (logged in / guest, visits, session id) |
 
@@ -58,10 +59,10 @@ Every page shares the same header navigation (Home · Shop · About us · My acc
 
 ### Roles — one admin account only
 
-- The single **admin** is the seeded account **`demo@lightstore.sa` / `Light1234`** (`Users.IsAdmin = 1`).
-- Every account created from `/signup.html` is a normal **customer** (`IsAdmin = 0`) — it can shop, sign in, see `/account` and log out, but cannot open `/admin/products` or run any create/update/delete handler (the server redirects it back to `/account` with “Access denied …”, even if it types the URL or posts the form directly).
+- The single **admin** is the account **`ayman.alhendi.92.aa@gmail.com` / `Light1234`** (`Users.IsAdmin = 1`), seeded automatically on first run (`DbSeeder.EnsureAdmin`).
+- Every account created from `/signup.html` is a normal **customer** (`IsAdmin = 0`) — it can shop, sign in, see `/account` and log out, but cannot open `/admin/products` or run any create/update/delete handler (the server redirects it back to `/account` with “Access denied …”, even if it types the URL or posts the form directly). The seeded `demo@lightstore.sa` account is a customer too.
 - Guests (not signed in) are redirected to `/login.html` from `/admin/products`.
-- Existing `lightstore.db` files created before the `IsAdmin` column existed are upgraded automatically on startup (`DbSeeder.UpgradeSchema`).
+- Existing `lightstore.db` files are upgraded automatically on startup: the `IsAdmin` column is added if missing (`DbSeeder.UpgradeSchema`) and the admin role is always given to `ayman.alhendi.92.aa@gmail.com` only (`DbSeeder.EnsureAdmin` — the account is created with the default password if it does not exist yet, and any other account is demoted to customer).
 
 ---
 
@@ -89,7 +90,7 @@ Created and seeded automatically by `Data/DbSeeder.cs` on the first run; the fil
 | Table | Columns | Filled by |
 |---|---|---|
 | `Products` | Id, Name, Category, Price, Description, Badge, ImageUrl, Stock | Seeder (9 rows) + `/admin/products` CRUD |
-| `Users` | Id, FullName, Email (unique), Phone, City, PasswordHash, CreatedAt, IsAdmin | Seeder (demo account = the only admin) + `/signup.html` (always `IsAdmin = 0`) |
+| `Users` | Id, FullName, Email (unique), Phone, City, PasswordHash, CreatedAt, IsAdmin | Seeder (admin `ayman.alhendi.92.aa@gmail.com` + demo customer) + `/signup.html` (always `IsAdmin = 0`) |
 | `Messages` | Id, Name, Email, Body, CreatedAt | `/about.html` contact form |
 
 Passwords are stored only as PBKDF2-SHA256 hashes with a random salt (`Security/PasswordHasher.cs`).
@@ -106,7 +107,7 @@ run.ps1                      one-click helper to start the site on Windows
 Dockerfile                   container build for hosted demos
 Data/
   AppDbContext.cs            EF Core DbContext (Products, Users, Messages)
-  DbSeeder.cs                first-run seed: 9 products + demo account
+  DbSeeder.cs                first-run seed: 9 products, admin account, demo customer; old-DB upgrade
 Models/
   Product.cs, UserAccount.cs, ContactMessage.cs
 Security/

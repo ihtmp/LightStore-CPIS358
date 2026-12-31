@@ -34,6 +34,7 @@ using (var scope = app.Services.CreateScope())
     db.Database.EnsureCreated();
     DbSeeder.UpgradeSchema(db);
     DbSeeder.Seed(db);
+    DbSeeder.EnsureAdmin(db);
 }
 
 app.UseDefaultFiles();

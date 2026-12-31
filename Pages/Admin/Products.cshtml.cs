@@ -54,19 +54,19 @@ public class ProductsModel : PageModel
     }
 
     /// <summary>
-    /// Only the single admin account (demo@lightstore.sa) may open this page or run any handler.
+    /// Only the single admin account (DbSeeder.AdminEmail) may open this page or run any handler.
     /// Guests are sent to the login page; signed-in customer accounts are sent back to /account.
     /// </summary>
     private IActionResult? RequireAdmin()
     {
         if (HttpContext.Session.GetString("UserName") is null)
         {
-            TempData["AdminFlash"] = "Please log in with the admin account (demo@lightstore.sa) to open the products admin.";
+            TempData["AdminFlash"] = $"Please log in with the admin account ({DbSeeder.AdminEmail}) to open the products admin.";
             return RedirectToPage("/Login");
         }
         if (HttpContext.Session.GetString("IsAdmin") != "1")
         {
-            TempData["AdminFlash"] = "Access denied: the products admin is only available to the admin account (demo@lightstore.sa). You are signed in with a normal customer account.";
+            TempData["AdminFlash"] = $"Access denied: the products admin is only available to the admin account ({DbSeeder.AdminEmail}). You are signed in with a normal customer account.";
             return Redirect("/account");
         }
         return null;

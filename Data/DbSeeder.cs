@@ -8,11 +8,17 @@ namespace LightStoreAspNet.Data;
 public static class DbSeeder
 {
     /// <summary>The one and only admin account. Every new sign-up is a normal customer.</summary>
-    public const string AdminEmail = "demo@lightstore.sa";
+    public const string AdminEmail = "ayman.alhendi.92.aa@gmail.com";
+
+    /// <summary>Password of the seeded admin account (used when the app creates that account itself).</summary>
+    public const string AdminDefaultPassword = "Light1234";
+
+    /// <summary>Normal customer account used for the shop demo and for testing the login form.</summary>
+    public const string DemoCustomerEmail = "demo@lightstore.sa";
 
     /// <summary>
     /// Keeps database files that were created before the IsAdmin column existed usable:
-    /// adds the column and marks the demo account as the admin.
+    /// adds the column (every existing row starts as a normal customer).
     /// </summary>
     public static void UpgradeSchema(AppDbContext db)
     {
@@ -30,9 +36,7 @@ public static class DbSeeder
             if (!hasColumn)
             {
                 using var alter = conn.CreateCommand();
-                alter.CommandText =
-                    "ALTER TABLE Users ADD COLUMN IsAdmin INTEGER NOT NULL DEFAULT 0;" +
-                    $"UPDATE Users SET IsAdmin = 1 WHERE lower(Email) = '{AdminEmail}';";
+                alter.CommandText = "ALTER TABLE Users ADD COLUMN IsAdmin INTEGER NOT NULL DEFAULT 0;";
                 alter.ExecuteNonQuery();
             }
         }
@@ -40,6 +44,42 @@ public static class DbSeeder
         {
             if (!wasOpen) conn.Close();
         }
+    }
+
+    /// <summary>
+    /// Makes sure there is exactly one admin: the account with AdminEmail.
+    /// If that account does not exist yet (fresh database, or an older database where the admin
+    /// used to be someone else) it is created with the default password and inserted into Users.
+    /// Any other account is demoted to a normal customer.
+    /// </summary>
+    public static void EnsureAdmin(AppDbContext db)
+    {
+        var users = db.Users.ToList();
+        var admin = users.FirstOrDefault(u => string.Equals(u.Email, AdminEmail, StringComparison.OrdinalIgnoreCase));
+        if (admin is null)
+        {
+            admin = new UserAccount
+            {
+                FullName = "Ayman Ibrahim Alhindi",
+                Email = AdminEmail,
+                Phone = "0500000000",
+                City = "Jeddah",
+                PasswordHash = PasswordHasher.Hash(AdminDefaultPassword),
+                IsAdmin = true
+            };
+            db.Users.Add(admin);
+        }
+        else if (!admin.IsAdmin)
+        {
+            admin.IsAdmin = true;
+        }
+
+        foreach (var user in users.Where(u => !ReferenceEquals(u, admin) && u.IsAdmin))
+        {
+            user.IsAdmin = false;
+        }
+
+        db.SaveChanges();
     }
 
     public static void Seed(AppDbContext db)
@@ -61,14 +101,16 @@ public static class DbSeeder
 
         if (!db.Users.Any())
         {
+            // Normal customer account used to demo the shopper view and the login form.
+            // The single admin account is created by EnsureAdmin (ayman.alhendi.92.aa@gmail.com).
             db.Users.Add(new UserAccount
             {
                 FullName = "Demo Student",
-                Email = AdminEmail,
+                Email = DemoCustomerEmail,
                 Phone = "0500000000",
                 City = "Jeddah",
                 PasswordHash = PasswordHasher.Hash("Light1234"),
-                IsAdmin = true
+                IsAdmin = false
             });
         }
 

@@ -12,7 +12,8 @@ The instructor asked for **one short video (1–2 minutes maximum)** recorded wi
    *(If you want a clean database for the video, delete `lightstore.db` first — the app recreates it with 9 products and the demo account.)*
 2. Open **Edge or Chrome** → `http://localhost:8130` → press **F11** (full screen) and zoom to ~100 % (Ctrl + 0).
 3. Close notifications / other tabs so nothing private pops up.
-4. Keep the demo account ready: **`demo@lightstore.sa` / `Light1234`**.
+4. Keep the **admin** account ready — it is the only account that can open the admin page: **`ayman.alhendi.92.aa@gmail.com`** / **`Light1234`**.
+   *(A normal customer account `demo@lightstore.sa` / `Light1234` also exists — useful to show that customers are denied the admin page.)*
 5. Do a rehearsal once, then record. Target **1:30–1:50** so it stays under 2:00.
 
 ---
@@ -37,10 +38,10 @@ The instructor asked for **one short video (1–2 minutes maximum)** recorded wi
 > "The sign-up form is validated in JavaScript first, then again on the server. This email already exists in the Users table, so ASP.NET Core rejects it and keeps the values I typed. If I use a new email it inserts a new user row."
 
 ### 0:45–1:00 — Login
-**Do:** Go to **Log in** → enter `demo@lightstore.sa` / `Light1234`, tick **Keep me signed in** → **Log in**.
-**Show:** redirected to **My account** with *"Signed in — Demo Student"*.
+**Do:** Go to **Log in** → enter the admin account `ayman.alhendi.92.aa@gmail.com` / `Light1234`, tick **Keep me signed in** → **Log in**.
+**Show:** redirected to **My account** with *"Signed in — Ayman Ibrahim Alhindi"* and **Role: Admin**.
 **Say:**
-> "I log in with the demo account. ASP.NET checks the hashed password against the database and redirects me to My account."
+> "I log in with the admin account. ASP.NET checks the hashed password against the database and redirects me to My account — this account is the only one with the Admin role."
 
 ### 1:00–1:15 — Sessions & cookies
 **Do:** On `/account` point to:
@@ -51,7 +52,7 @@ Then click **Switch to dark** → point to *Theme cookie: dark*.
 > "This page shows the live session values and every cookie the browser sends back. The session keeps the signed-in user and the page-view counter; the cookies remember me for 30 days and store the theme."
 
 ### 1:15–1:40 — Database CRUD (`/admin/products`)
-**Do:** Click **Open admin (CRUD)**. (Only the admin account `demo@lightstore.sa` sees this button and can open the admin page — a normal sign-up is a customer and gets “Access denied”.)
+**Do:** Click **Open admin (CRUD)**. (Only the admin account `ayman.alhendi.92.aa@gmail.com` sees this button and can open the admin page — a normal sign-up is a customer and gets “Access denied”.)
 1. **Add:** In *Insert a product* type Name `Demo Mouse Pad`, Price `99`, Stock `5`, Description `Recorded for the demo`, then **INSERT row** → the green message *"INSERT: added …"* and the new row appear.
 2. **Retrieve / search:** Type `Demo` in the search box → **Search** → only the new row shows.
 3. **Edit:** Click **Edit** → change Price to `120` → **UPDATE row** → the price updates and the message *"UPDATE: saved changes …"* shows.
@@ -97,8 +98,8 @@ Then click **Switch to dark** → point to *Theme cookie: dark*.
 1. **0:00** عرّف بنفسك: "أنا أيمن الهندي، الرقم الجامعي 2339267، شعبة IS1، مشروع Light Store لمادة CPIS-358، شغّال محليًا على localhost:8130".
 2. **0:10** تنقّل بين الصفحات من الهيدر: Shop ← About us ← Log in ← Sign up ← Home.
 3. **0:25** Sign up: اضغط Create account فارغ → يظهر الخطأ، ثم جرّب إيميل موجود `demo@lightstore.sa` → الخادم يرفضه ويحفظ القيم.
-4. **0:45** Log in بحساب `demo@lightstore.sa / Light1234` مع "Keep me signed in" → ينقلك لصفحة My account.
+4. **0:45** Log in بحساب الأدمن `ayman.alhendi.92.aa@gmail.com / Light1234` مع "Keep me signed in" → ينقلك لصفحة My account (Role: Admin).
 5. **1:00** صفحة الحساب: ورّق على قيم الـ Session والـ Cookies، ثم اضغط Switch to dark لتغيير كوكي الثيم.
 6. **1:15** Open admin (CRUD): أضف منتج `Demo Mouse Pad` بسعر 99 → ابحث عنه → Edit وغيّر السعر إلى 120 → Delete واحذفه.
-7. **1:40** Log out & clear session → تصبح Guest، ولو فتحت `/admin/products` يحوّلك لصفحة تسجيل الدخول (الأدمن فقط هو حساب `demo@lightstore.sa`).
+7. **1:40** Log out & clear session → تصبح Guest، ولو فتحت `/admin/products` يحوّلك لصفحة تسجيل الدخول (الأدمن الوحيد هو `ayman.alhendi.92.aa@gmail.com`).
 8. **1:55** اذكر رابط GitHub: `github.com/ihtmp/LightStore-CPIS358`.
